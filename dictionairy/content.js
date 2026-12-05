@@ -1,4 +1,5 @@
 let tooltip = null;
+let lookupVersion = 0;
 
 document.addEventListener("dblclick", async () => {
   const word = window.getSelection().toString().trim();
@@ -6,6 +7,7 @@ document.addEventListener("dblclick", async () => {
   if (!word || word.includes(" ")) return; // single words only
 
   removeTooltip();
+  const version = lookupVersion;
 
   try {
     const res = await fetch(
@@ -26,8 +28,10 @@ document.addEventListener("dblclick", async () => {
 
     if (!definitions.length) throw new Error("not found");
 
+    if (version !== lookupVersion) return;
     showTooltip(word, definitions);
   } catch {
+    if (version !== lookupVersion) return;
     showTooltip(word, [], "No definition found.");
   }
 });
@@ -35,6 +39,7 @@ document.addEventListener("dblclick", async () => {
 document.addEventListener("click", removeTooltip);
 
 function showTooltip(word, definitions, fallback) {
+  removeTooltip();
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
   const rect = selection.getRangeAt(0).getBoundingClientRect();
@@ -86,6 +91,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function removeTooltip() {
+  lookupVersion++;
   if (tooltip) {
     tooltip.remove();
     tooltip = null;
